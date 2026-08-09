@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daily Planner - Pro Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1329;
+            --surface: rgba(23, 32, 59, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .date-badge {
+            font-size: 13px;
+            color: var(--text-sub);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .greeting {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--text-sub);
+        }
+
+        .progress-info span strong {
+            color: var(--text-main);
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        .filter-tabs {
+            display: flex;
+            background: var(--surface);
+            padding: 4px;
+            border-radius: 16px;
+            border: 1px solid var(--surface-border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-sub);
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .task-item.completed {
+            opacity: 0.5;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            border: 2px solid var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .task-item.completed .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .task-content { flex: 1; }
+        .task-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .task-meta { font-size: 13px; color: var(--text-sub); }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-sub);
+            font-size: 15px;
+        }
+
+        /* Modal - 2-rasmdagi dizayn */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11, 19, 41, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--surface-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <div class="date-badge" id="current-date">SHANBA, 8-AVGUST</div>
+        <div class="greeting">Bugungi Rejalar 🚀</div>
+        
+        <div class="progress-card">
+            <div class="progress-info">
+                <span>Bajarilish darajasi</span>
+                <span><strong id="completed-count">0</strong>/<span id="total-count">0</span></span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="controls">
+        <button class="add-btn" onclick="openModal()">
+            + Yangi vazifa qo'shish
+        </button>
+        <div class="filter-tabs">
+            <button class="tab active" onclick="setFilter('all', this)">Barchasi</button>
+            <button class="tab" onclick="setFilter('active', this)">Jarayonda</button>
+            <button class="tab" onclick="setFilter('completed', this)">Bajarilgan</button>
+        </div>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+</div>
+
+<!-- 2-rasmdagi "Smart Reja" modal oynasi -->
+<div class="modal" id="task-modal" onclick="closeModalOnOverlay(event)">
+    <div class="modal-content">
+        <div class="modal-title">Smart Reja 📅</div>
+        <form onsubmit="addTask(event)">
+            <div class="form-group">
+                <input type="text" id="task-title" class="form-input" placeholder="Vazifa nomi (masalan: To'garak)" required>
+            </div>
+            <div class="form-group">
+                <label>Boshlanish vaqti:</label>
+                <input type="time" id="task-time" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <input type="number" id="task-duration" class="form-input" placeholder="Necha soat davom etadi? (masalan: 2)" required>
+            </div>
+            <button type="submit" class="submit-btn">Rejani saqlash</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('daily_planner_tasks')) || [];
+    let currentFilter = 'all';
+
+    if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+    }
+
+    function initDate() {
+        const options = { weekday: 'long', day: 'numeric', month: 'long' };
+        const dateStr = new Date().toLocaleDateString('uz-UZ', options).toUpperCase();
+        document.getElementById('current-date').innerText = dateStr;
+    }
+
+    function saveTasks() {
+        localStorage.setItem('daily_planner_tasks', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+        if (navigator.vibrate) navigator.vibrate(40);
+        saveTasks();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+    }
+
+    function setFilter(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTasks();
+    }
+
+    function renderTasks() {
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+
+        let filtered = tasks;
+        if (currentFilter === 'active') filtered = tasks.filter(t => !t.completed);
+        if (currentFilter === 'completed') filtered = tasks.filter(t => t.completed);
+
+        if (filtered.length === 0) {
+            list.innerHTML = '<div class="empty-state">Hozircha vazifalar yo\'q ✨</div>';
+        } else {
+            filtered.forEach(task => {
+                const item = document.createElement('div');
+                item.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+                item.innerHTML = `
+                    <div class="checkbox" onclick="toggleTask('${task.id}')">
+                        ${task.completed ? '✓' : ''}
+                    </div>
+                    <div class="task-content">
+                        <div class="task-title">${escapeHtml(task.title)}</div>
+                        <div class="task-meta">⏰ ${task.time} (${task.duration} soat davom etadi)</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask('${task.id}')">✕</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        document.getElementById('completed-count').innerText = completed;
+        document.getElementById('total-count').innerText = total;
+        document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    function addTask(e) {
+        e.preventDefault();
+        const titleInput = document.getElementById('task-title');
+        const timeInput = document.getElementById('task-time');
+        const durationInput = document.getElementById('task-duration');
+
+        tasks.unshift({
+            id: Date.now().toString(),
+            title: titleInput.value.trim(),
+            time: timeInput.value,
+            duration: durationInput.value,
+            completed: false,
+            notified: false
+        });
+
+        saveTasks();
+        titleInput.value = '';
+        timeInput.value = '';
+        durationInput.value = '';
+        closeModal();
+    }
+
+    function playRingtone() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = ctx.currentTime;
+            [0, 0.2, 0.4].forEach(delay => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now + delay);
+                gain.gain.setValueAtTime(0.3, now + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.15);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + delay);
+                osc.stop(now + delay + 0.15);
+            });
+        } catch(e) {}
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        tasks.forEach(task => {
+            if (task.time && task.time === currentTime && !task.completed && !task.notified) {
+                playRingtone();
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification("Eslatma: " + task.title, {
+                        body: `Vaqti bo'ldi! (${task.time}) - ${task.duration} soat davom etadi.`,
+                        icon: "https://cdn-icons-png.flaticon.com/512/906/906334.png"
+                    });
+                }
+
+                task.notified = true;
+                localStorage.setItem('daily_planner_tasks', JSON.stringify(tasks));
+            }
+        });
+    }, 10000);
+
+    function openModal() { document.getElementById('task-modal').classList.add('active'); }
+    function closeModal() { document.getElementById('task-modal').classList.remove('active'); }
+    function closeModalOnOverlay(e) { if (e.target.id === 'task-modal') closeModal(); }
+
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    }
+
+    initDate();
+    renderTasks();
+</script>
+</body>
+</html>
